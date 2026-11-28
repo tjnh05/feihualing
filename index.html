@@ -808,6 +808,18 @@ function normalize(s){
   return s.replace(/[\s，。、；：！？,.;:!?"'“”‘’（）()《》…—\-·]/g,'');
 }
 
+// 一句诗在库里可能同时存着半句和整联两条（如「月黑雁飞高，」与
+// 「月黑雁飞高，单于夜遁逃。」），去标点后字符串不同，光靠 usedSet
+// 的精确匹配挡不住换个长短再接一次。按作者+篇名归到同一句上。
+function isUsedPoem(d){
+  const k = normalize(d[0]);
+  if(state.usedSet.has(k)) return true;
+  return state.usedPoems.some(u =>
+    u[1] === d[1] && u[2] === d[2] &&
+    (normalize(u[0]).indexOf(k) >= 0 || k.indexOf(normalize(u[0])) >= 0)
+  );
+}
+
 // 令字在这句里排第几（从 1 数），没有就返回 0
 function posOf(text, ch){ return normalize(text).indexOf(ch) + 1; }
 
@@ -947,7 +959,7 @@ function needPos(){
 function playable(forAi){
   const need = needPos();
   const out = state.pool.filter(d=>{
-    if(state.usedSet.has(normalize(d[0]))) return false;
+    if(isUsedPoem(d)) return false;
     if(need > 1 && posOf(d[0], state.ch) < need) return false;
     if(state.authorOk && state.usedAuthors.has(d[1])) return false;
     return true;
@@ -1133,8 +1145,8 @@ function matchCandidates(clean){
 
 // 这句为什么接不了；能接返回 null
 function ruleProblem(d){
-  // 同一句诗可能带着不同标点存了两遍，按去标点的写法算同一句
-  if(state.usedSet.has(normalize(d[0]))) return {type:'dup', msg:'这一句已经用过了，不能重复接'};
+  // 半句和整联算同一句，换长短再接也挡住
+  if(isUsedPoem(d)) return {type:'dup', msg:'这一句已经用过了，不能重复接'};
   const need = needPos();                        // 雅令：字位递进 + 诗人不重复
   if(need > 1 && posOf(d[0], state.ch) < need){
     return {type:'pos', msg:`这一轮令字要排在第 ${need} 字或更后，这句排在第 ${posOf(d[0], state.ch)} 字`};
@@ -1324,7 +1336,7 @@ function aiTurn(){
 function wrongPoem(){
   const need = needPos();
   if(need > 1){
-    const early = state.pool.filter(d => posOf(d[0], state.ch) < need && !state.usedSet.has(normalize(d[0])));
+    const early = state.pool.filter(d => posOf(d[0], state.ch) < need && !isUsedPoem(d));
     if(early.length && state.rnd.random() < 0.4){
       return [state.rnd.choice(early), '位置不对'];
     }
