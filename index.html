@@ -469,7 +469,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; backgrou
           <b>数据：</b>4414 句，从《诗经》一路接到清代。唐诗 3171 句（五七言的绝句、律诗、古诗、乐府，含《唐诗三百首》之外的名篇 562）、宋词 877 句（词 678，另含宋诗 158 与李煜那 41 首五代词）、小学必背 165 句（部编版 1–6 年级）。底本来自 <code>chinese-poetry</code> 的《唐诗三百首》，其余手工整理；原文是繁体，已全部转成简体，否则搜"风"查不到"風"。
           <br><b>朝代：</b>绝大部分是唐诗宋词，元明清一共只有 69 句（元 7、明 24、清 38）——元代王冕《墨梅》《白梅》，明代于谦《石灰吟》、杨慎《临江仙》、唐寅《桃花庵歌》、高启《梅花九首》、戚继光《望阙台》，清代纳兰性德三首词、龚自珍「落红不是无情物」、赵翼「江山代有才人出」、袁枚《苔》、郑燮、黄景仁「似此星辰非昨夜」、王士禛《题秋江独钓图》、高鼎《村居》。库里不收曲，也没有近代以后的作品；「先秦至清」讲的是上下限，不是每个朝代都均衡。
           <br><b>主题：</b>右侧那个下拉只有四档可选——全部 / 唐诗 / 宋词 / 小学必背。另有 201 句不归任何一档：古文 56（《滕王阁序》《岳阳楼记》《醉翁亭记》）、诗经 28、建安 18、元明清诗 34、汉乐府 15、魏晋 14、元明清词 15、禅诗 18（《无门关》「春有百花秋有月」、惠能与神秀的《菩提偈」、黄檗「怎得梅花扑鼻香」、船子德诚「满船空载月明归」、寒山「吾心似秋月」、李翱「云在青天水在瓶」，另含无名氏《悟道诗》「尽日寻春不见春」）、谚语 3。它们只在选「全部」时接得到，所以下拉里点不到它们，不是没收进来。
-          <br><b>玩法：</b>诗句里要有本局令字。答对得 10 分，连击每次多 2 分，接错或要提示会把连击清零。每局 3 条命，接不上点「漏接」，3 次漏接本局判负。三局两胜——<b>分数得比电脑高才算胜，一样多是和局</b>；三局打完胜局还相同（比如全是和局），就比这三局的累计总分，连总分都一样才算整场和。
+          <br><b>玩法：</b>诗句里要有本局令字。答对得 10 分，连击每次多 2 分，接错或要提示会把连击清零。每局 3 条命，接不上点「漏接」，漏接一次扣 15 分并断连击；命扣光或双方接满 40 句时本局结束，<b>仍按分数定胜负，不直接判负</b>（只有中途「换令字」算主动认输）。三局两胜——<b>分数得比电脑高才算胜，一样多是和局</b>；三局打完胜局还相同（比如全是和局），就比这三局的累计总分，连总分都一样才算整场和。
           <br><b>抓错：</b>电脑会按难度故意"漏字"或"重复"作答。它说完后「它有错」亮起——抓对 +15 分并续上连击，冤枉它扣 5 分，每句只能质疑一次。定 5 分是为了让你敢按：按电脑 12% 的使坏率算，闭眼乱抓仍然是亏的（约 -3.6 分），看得出问题才稳赚。
           <br><b>战绩：</b>上面那栏「本机战绩」记的是这台浏览器上的胜 / 负 / 和、当前与最长连胜、累计接上多少句、在 4414 句里接过多少句、打卡与连续打卡天数。只写本地，换设备或清缓存就归零；胜负只算人机对战，每日挑战只记句子，双人同机什么都不记。
           <br><b>带走：</b>一局打完才出现，收局那行下方有颗「带走这一局」，点一下复制一段纯文本——这一局的比分与规则、你和电脑各接了哪几句（含令字排在第几字），再加由本局规则写出来的写作题目（赏析、改写，接上的句子少就只给其中一道）。文本全在本机拼，页面不联网、也不替你写任何东西；不足三句没有改写题，一句都没接上只留一句热身提示，双人同机那一局也没有这颗按钮。
@@ -524,6 +524,8 @@ const LEVELS = {
 const DEFAULT_LEVEL = "旗鼓相当";
 
 const LIVES = 3;              // 一局可以漏接几次
+const MISS_COST = 15;         // 漏接扣几分：漏接不再直接判负，代价落在分数上
+const MAX_TURNS = 40;         // 每局双方接句总数上限（各约20句），到点按分数判
 const HINTS = 3;              // 一局可以要几次提示
 const HINT_COST = 5;          // 每次提示扣几分
 const CHALLENGE_BONUS = 15;   // 抓到电脑出错加几分
@@ -869,6 +871,7 @@ function init(lingCh){
     badPos:[],                         // 玩家抓到过的那几句在 aiIdx 里的位次；没抓到就空着
     result:'', champ:'',               // 收局判词，「带走这一局」照着它写，不再另判一次
     score:0, streak:0, bestStreak:0, aiCount:0, aiScore:0, slips:0,
+    turns:0,                           // 双方接句总数，到 MAX_TURNS 收局按分数判
     timeSec:timeOn ? timeLimit() : 0,  // 本局的限时秒数：难度随时能改，收局时要拿本局那个值
     lives:LIVES, hints:HINTS,
     // 双人同机：甲乙各自一套分、命、提示次数
@@ -1262,6 +1265,9 @@ function playerTurn(){
   syncScore();                                     // 锁了输入再刷，秒数会收掉
   syncDesc();
 
+  state.turns += 1;
+  if(state.turns >= MAX_TURNS){ finish(`接满 ${MAX_TURNS} 句`); return; }
+
   if(state.twoPlayer){
     // 双人同机：稍停一下就让另一方接着接，没有电脑的事
     setActive('p');
@@ -1325,11 +1331,13 @@ function aiTurn(){
   state.aiIdx.push(DATA.indexOf(pick));
   state.aiCount += 1;
   state.aiScore += 10;
+  state.turns += 1;                                // 正经接上的句子才计入回合；使坏那句不算
   addLine('c', pick[0], sourceHtml(pick));
   syncScore();
   setActive('p');
   unlock();
   setChallenge(true);
+  if(state.turns >= MAX_TURNS){ finish(`接满 ${MAX_TURNS} 句`); return; }
 }
 
 // 故意编一句错的给玩家抓：位置不对 / 重复 / 漏字
@@ -1419,10 +1427,12 @@ function finish(why, forcedLose){
   if(daily){ finishDaily(why); return; }
   if(state.twoPlayer){ finishDual(why, forcedLose); return; }
 
-  // 三态判定：分数高于电脑才算胜，一样多是和局；漏接光了或主动换令字直接判负。
+  // 三态判定：分数高于电脑才算胜，一样多是和局；只有主动换令字直接判负。
+  // 漏接光了不再强制判负——每次漏接已经扣过 15 分，代价落在分数上，
+  // 免得出现"655 分判负"那种分数与判词对不上的情况。
   // 原来写的是 score >= aiScore，接得一样多也算你赢——可双方每句都是 10 分、
   // 电脑又拿不到连击加成，于是「赢」变得很便宜，竞争感被这个 >= 泄掉了。
-  const fair = !forcedLose && state.lives > 0;
+  const fair = !forcedLose;
   const win = fair && state.score > state.aiScore;
   const draw = fair && state.score === state.aiScore;
   state.result = win ? '胜' : draw ? '和' : '负';
@@ -1700,14 +1710,16 @@ function missTurn(){
   if(state.twoPlayer){
     const me = state.turn;
     state.pLives[me] -= 1;
+    state.pScores[me] = Math.max(0, state.pScores[me] - MISS_COST);
     left = state.pLives[me];
     state.turn = 1 - me;                           // 换另一方接着接
   }else{
     state.lives -= 1;
+    state.score = Math.max(0, state.score - MISS_COST);
     left = state.lives;
   }
   beep('miss');
-  addSys(`${who}接不上了……（漏接一次，还剩 ${Math.max(left, 0)} 次）`);
+  addSys(`${who}接不上了……（漏接一次 −${MISS_COST} 分，还剩 ${Math.max(left, 0)} 次）`);
   input.value = '';
   echoHint();
   syncScore();
@@ -1722,7 +1734,8 @@ function missTurn(){
     return;
   }
 
-  if(left <= 0){ finish('三次漏接', true); return; }
+  // 命光了不再强制判负：漏接已经扣过分，收局时按分数定胜负
+  if(left <= 0){ finish('三次漏接'); return; }
   // 少一条命，电脑接着说
   input.disabled = true;
   document.getElementById('send').disabled = true;
