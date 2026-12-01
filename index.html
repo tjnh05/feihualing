@@ -316,12 +316,20 @@ h1{font-size:25px; letter-spacing:3px; font-weight:700}
 }
 .ccell b{display:block; font-size:17px; font-weight:600; letter-spacing:0; color:var(--cinnabar)}
 .ccell span{font-size:11px; color:var(--ink-3); letter-spacing:1px}
+/* 胜负和三格轻度上色：胜朱砂、负墨、和青玉，都是低饱和不抢眼 */
+.ccell.cl b{color:var(--ink-2)}
+.ccell.cd b{color:var(--jade)}
 .cprog{height:6px; border-radius:4px; background:rgba(139,115,85,.16); overflow:hidden; margin:2px 0 9px}
 .cprog i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--jade),var(--cinnabar)); transition:width .45s ease}
 .cnote{margin:0 0 8px}
 .btn.tiny{height:28px; font-size:12px; letter-spacing:1px; padding:0 13px; border-radius:7px}
-/* 比分行尾部那串生涯小字：桌面点一下就有，手机上收掉（面板里全都有） */
+/* 比分行尾部那串生涯小字：桌面点一下就有，手机上收掉（面板里全都有）。
+   胜负和用间隔点分开，指标值上色、标签保持素色，扫一眼就分得清 */
 .cbits{font-weight:400; font-size:12px; letter-spacing:.5px; color:var(--ink-3)}
+.cbits i{font-style:normal; padding:0 1px}
+.cbits .bw{color:var(--cinnabar)}      /* 胜 */
+.cbits .bl{color:var(--ink-2)}         /* 负 */
+.cbits .bd{color:var(--jade)}          /* 和 */
 /* 二维码只在宽屏露出来：手机上打开这页的人扫它没有意义 */
 .qrbox{display:flex; align-items:center; gap:14px; margin-top:16px; padding-top:14px; border-top:1px solid var(--line)}
 .qrbox img{width:104px; height:104px; flex:none; border-radius:7px; border:1px solid var(--line)}
@@ -340,9 +348,10 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; backgrou
   .seal{width:46px;height:46px;font-size:12px}
   .dialog{max-height:240px}
   .qrbox{display:none}
-  /* 战绩八格手机上折成两列四行；比行那串小字收掉，别把「第 N 局」挤换行 */
+  /* 战绩八格手机上折成两列四行；比分行整行独占，生涯小字不隐藏也不被挤掉 */
   .cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .cbits{display:none}
+  .matchinfo{flex-basis:100%; white-space:nowrap}
+  .cbits{display:inline; white-space:nowrap}
   /* 收局那颗按钮在手机上挤不进说明那一行，就让它自己领着排 */
   .carryrow{gap:5px 8px}
   .carryrow .btn.tiny{height:26px; padding:0 11px}
@@ -357,6 +366,38 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; backgrou
   .sharerow p{text-align:center; margin-bottom:10px}
   .sharebox{padding:20px 18px 18px}
 }
+@media(max-width:640px){
+  .guide-content{width:calc(100% - 32px) !important; padding:22px 20px 18px !important}
+  .guide-content h3{font-size:20px !important}
+  .guide-content .guide-body{font-size:14px !important}
+}
+
+/* ── 首次使用导引 ──────────────────────────────────── */
+.guide-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;
+  padding:16px;box-sizing:border-box}
+.guide-overlay.show{display:flex}
+.guide-overlay.plain{background:rgba(28,20,12,.78)}
+.guide-highlight{position:fixed;border:3px solid var(--gold,#c8a45c);border-radius:10px;
+  box-shadow:0 0 0 9999px rgba(28,20,12,.78),0 0 20px 4px rgba(200,164,92,.6);
+  pointer-events:none;z-index:1001;transition:all .25s ease;display:none}
+.guide-content{position:relative;z-index:1002;background:var(--paper,#fffaf0);
+  border:2px solid var(--gold,#c8a45c);border-radius:14px;padding:28px 30px 22px;
+  width:min(560px,92vw);box-shadow:0 18px 60px rgba(0,0,0,.45);box-sizing:border-box}
+.guide-content h3{margin:0 0 14px;font-size:24px;color:var(--ink,#3a2e22)}
+.guide-content .guide-body{font-size:16px;line-height:1.9;color:var(--ink-2,#6a6f7a)}
+.guide-content .guide-body b{color:var(--cinnabar,#b93a26)}
+.guide-skip{position:absolute;right:14px;top:12px;background:none;border:0;
+  color:var(--ink-2,#888);font-size:13px;cursor:pointer;padding:4px 8px;font-family:inherit}
+.guide-skip:hover{color:var(--cinnabar,#b93a26)}
+.guide-footer{display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-top:22px}
+.guide-prev,.guide-next{border:0;border-radius:8px;padding:10px 20px;font-size:15px;cursor:pointer;
+  font-family:inherit}
+.guide-prev{background:transparent;color:var(--ink-2,#888);border:1px solid #d9cfbc}
+.guide-prev:disabled{opacity:.35;cursor:default}
+.guide-next{background:var(--cinnabar,#b93a26);color:#fff}
+.guide-next:hover{filter:brightness(1.08)}
+.guide-dots{font-size:13px;color:var(--ink-2,#888);letter-spacing:2px}
 </style>
 </head>
 <body>
@@ -370,6 +411,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; backgrou
       </div>
     </div>
     <div class="acts">
+      <button class="sharebtn" id="guideBtn" title="重新查看新手导引">导引</button>
       <button class="sharebtn" id="shareBtn" title="把网址发给朋友">分享</button>
       <button class="daily" id="daily" title="同一天打开，题目都一样">每日挑战</button>
     </div>
@@ -447,9 +489,9 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; backgrou
         <summary>本机战绩 · 还没有记录</summary>
         <div class="note-body">
           <div class="cgrid">
-            <div class="ccell"><b id="cWin">0</b><span>胜</span></div>
-            <div class="ccell"><b id="cLose">0</b><span>负</span></div>
-            <div class="ccell"><b id="cDraw">0</b><span>和</span></div>
+            <div class="ccell cw"><b id="cWin">0</b><span>胜</span></div>
+            <div class="ccell cl"><b id="cLose">0</b><span>负</span></div>
+            <div class="ccell cd"><b id="cDraw">0</b><span>和</span></div>
             <div class="ccell"><b id="cStreak">0</b><span>当前连胜</span></div>
             <div class="ccell"><b id="cBest">0</b><span>最长连胜</span></div>
             <div class="ccell"><b id="cLines">0</b><span>累计接上</span></div>
@@ -1056,7 +1098,7 @@ function syncMatch(){
   const has = career.win + career.lose + career.draw > 0 || career.lines > 0;
   const bits = has ? `<span class="cbits">　${
     daily ? `本机累计 ${career.lines} 句`
-          : `生涯 ${career.win}胜${career.lose}负${career.draw}和`}</span>` : '';
+          : `生涯 <i class="bw">${career.win}</i>胜 <i class="bl">${career.lose}</i>负 <i class="bd">${career.draw}</i>和`}</span>` : '';
   if(daily){
     const best = (loadDaily()[daily.key] || {}).lines || 0;
     document.getElementById('matchLabel').innerHTML =
@@ -1973,6 +2015,154 @@ document.getElementById('careerClear').onclick = () => {
 renderCareer();
 
 init('月');
+
+/* ── 首次使用导引 ─────────────────────────────────────
+   参考 MineCraft 的做法：首次进入自动弹出分步蒙层，高亮对应区域，
+   可跳过、可重看；用 localStorage 记住完成状态与版本号，版本升级会再提示一次。
+   存不了本地（file:// 限制、无痕）就每次进都显示，但不影响玩。 */
+(() => {
+  const GUIDE_VERSION = '1.0';
+  const KEY_DONE = 'feihualing.guideDone';
+  const KEY_VERSION = 'feihualing.guideVersion';
+
+  const steps = [
+    {
+      title: '欢迎来到诗词飞花令',
+      body: '和电脑玩一场飞花令：你说一句含<b>令字</b>的诗，电脑接一句。<br>'
+          + '目标是接得比电脑多、连得更长，在 4414 句诗词里和它较量。',
+      target: null, pos: 'center'
+    },
+    {
+      title: '第 1 步 · 看令字，选玩法',
+      body: '左上角的<b>令字</b>决定每句诗必须含有的字；点它可以换一个。<br>'
+          + '下面挑<b>难度</b>、<b>人设</b>、<b>主题</b>，想加难度就勾<b>雅令</b>或<b>限时</b>。',
+      target: '.matchbar', pos: 'center'
+    },
+    {
+      title: '第 2 步 · 接一句诗',
+      body: '在输入框里写一句含令字的诗句，按<b>回车</b>或点「接句」。<br>'
+          + '整句、半句都认；边打边看下面的提示，告诉你认不认这一句。<br>'
+          + '答对 +10 分，连击每次再多 +2 分。',
+      target: '.inputbar', pos: 'bottom'
+    },
+    {
+      title: '第 3 步 · 接不上怎么办',
+      body: '想不起来就点「<b>漏接</b>」扣 1 条命并扣 15 分，命光了也不直接判负，按分数定胜负。<br>'
+          + '电脑说错时点「<b>它有错</b>」抓错加分；「提示」给您亮前三个字（扣 5 分）。',
+      target: '.tools', pos: 'bottom'
+    },
+    {
+      title: '开玩吧！',
+      body: '三局两胜，<b>分数比电脑高才算胜</b>，一样多是和局。<br>'
+          + '随时点顶部的「<b>导引</b>」重看这份说明。<br>祝你接得痛快！',
+      target: null, pos: 'center'
+    }
+  ];
+
+  const overlay = document.createElement('div');
+  overlay.className = 'guide-overlay';
+  overlay.innerHTML = '<div class="guide-highlight" id="guideHl"></div>'
+    + '<div class="guide-content">'
+    + '<button class="guide-skip" id="guideSkip">跳过导引</button>'
+    + '<h3 id="guideTitle"></h3>'
+    + '<div class="guide-body" id="guideBody"></div>'
+    + '<div class="guide-footer">'
+    + '<button class="guide-prev" id="guidePrev">上一步</button>'
+    + '<span class="guide-dots" id="guideDots"></span>'
+    + '<button class="guide-next" id="guideNext">下一步</button>'
+    + '</div></div>';
+  document.body.appendChild(overlay);
+
+  const hl = overlay.querySelector('#guideHl');
+  const card = overlay.querySelector('.guide-content');
+  let idx = 0;
+
+  function placeCard(step){
+    // 没有高亮目标时卡片回到 flex 居中，别沿用上一步的固定定位
+    if(!step.target){
+      hl.style.display = 'none';
+      overlay.classList.add('plain');
+      card.style.position = '';
+      card.style.left = '';
+      card.style.top = '';
+      return;
+    }
+    const el = document.querySelector(step.target);
+    if(!el){ hl.style.display = 'none'; overlay.classList.add('plain'); return; }
+    const r = el.getBoundingClientRect();
+    if(r.width <= 0 || r.height <= 0){ hl.style.display = 'none'; overlay.classList.add('plain'); return; }
+    overlay.classList.remove('plain');
+    hl.style.display = 'block';
+    hl.style.left = (r.left - 6) + 'px';
+    hl.style.top = (r.top - 6) + 'px';
+    hl.style.width = (r.width + 12) + 'px';
+    hl.style.height = (r.height + 12) + 'px';
+    const cardW = card.offsetWidth || 560, cardH = card.offsetHeight || 220;
+    const gap = 18;
+    // 卡片只放在高亮框的上方或下方，绝不压在目标上。
+    // 哪边放得下就放哪边；两边都放不下就挑空间大的一侧贴边。
+    const spaceAbove = r.top - gap - 12;
+    const spaceBelow = window.innerHeight - r.bottom - gap - 12;
+    let top;
+    if(spaceBelow >= cardH) top = r.bottom + gap;
+    else if(spaceAbove >= cardH) top = r.top - gap - cardH;
+    else if(spaceBelow >= spaceAbove) top = Math.max(12, r.bottom + gap);
+    else top = Math.max(12, r.top - gap - cardH);
+    top = Math.max(12, Math.min(top, window.innerHeight - cardH - 12));
+    card.style.position = 'fixed';
+    // 与高亮框外沿左对齐（高亮框是 r.left-6），卡片不再缩进 6px
+    card.style.left = Math.max(12, Math.min(r.left - 6, window.innerWidth - cardW - 12)) + 'px';
+    card.style.top = top + 'px';
+  }
+
+  function render(){
+    const s = steps[idx];
+    overlay.querySelector('#guideTitle').textContent = s.title;
+    overlay.querySelector('#guideBody').innerHTML = s.body;
+    overlay.querySelector('#guideDots').textContent = (idx+1) + ' / ' + steps.length;
+    const prev = overlay.querySelector('#guidePrev');
+    prev.disabled = idx === 0;
+    overlay.querySelector('#guideNext').textContent =
+      idx === steps.length - 1 ? '开始玩' : '下一步';
+    placeCard(s);
+  }
+
+  function open(){
+    idx = 0;
+    overlay.classList.add('show');
+    render();
+  }
+  function close(){
+    overlay.classList.remove('show');
+    hl.style.display = 'none';
+    try{
+      localStorage.setItem(KEY_DONE, 'true');
+      localStorage.setItem(KEY_VERSION, GUIDE_VERSION);
+    }catch(e){ /* 存不了就算了 */ }
+  }
+
+  overlay.querySelector('#guideSkip').onclick = close;
+  overlay.querySelector('#guidePrev').onclick = () => {
+    if(idx > 0){ idx -= 1; render(); }
+  };
+  overlay.querySelector('#guideNext').onclick = () => {
+    if(idx < steps.length - 1){ idx += 1; render(); }
+    else close();
+  };
+  window.addEventListener('resize', () => {
+    if(overlay.classList.contains('show')) render();
+  });
+
+  document.getElementById('guideBtn').onclick = open;
+
+  // 首次或版本升级时自动弹出。延迟一点，等首屏画完再定位高亮。
+  let shouldShow = true;
+  try{
+    shouldShow = localStorage.getItem(KEY_DONE) !== 'true'
+      || localStorage.getItem(KEY_VERSION) !== GUIDE_VERSION;
+  }catch(e){ /* 存不了就每次显示 */ }
+  if(shouldShow) setTimeout(open, 600);
+})();
 </script>
 </body>
 </html>
