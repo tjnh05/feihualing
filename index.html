@@ -288,6 +288,9 @@ h1{font-size:25px; letter-spacing:3px; font-weight:700}
    也不给它新颜色——按钮和说明并排，摆不下就自己折 */
 .carryrow{display:flex; align-items:center; gap:8px 10px; flex-wrap:wrap; margin-top:9px; min-width:0}
 .carryrow .cnote{margin:0; font-size:11.5px; line-height:1.6}
+/* 「带走这一局」是收局后的重要出口：强调 ghost，不跟「再来一局」的实心主按钮争焦点 */
+#carryBtn{color:var(--cinnabar); border-color:rgba(178,58,46,.45); background:rgba(178,58,46,.06); font-weight:600}
+#carryBtn:hover{background:rgba(178,58,46,.12); border-color:var(--cinnabar)}
 
 /* 玩法说明收成可折的一行：默认展开，收起后状态记在本地 */
 .note{margin-top:16px; border-top:1px dashed var(--line); padding-top:5px}
