@@ -2054,7 +2054,8 @@ init('月');
     {
       title: '开玩吧！',
       body: '三局两胜，<b>分数比电脑高才算胜</b>，一样多是和局。<br>'
-          + '随时点顶部的「<b>导引</b>」重看这份说明。<br>祝你接得痛快！',
+          + '页面下方还有<b>本机战绩</b>和<b>玩法说明</b>：战绩只存这台浏览器，玩法说明里有详细规则和数据来源。<br>'
+          + '随时点顶部的「<b>导引</b>」重看说明。祝你接得痛快！',
       target: null, pos: 'center'
     }
   ];
@@ -2132,22 +2133,31 @@ init('月');
     overlay.classList.add('show');
     render();
   }
-  function close(){
+  function close(completed){
     overlay.classList.remove('show');
     hl.style.display = 'none';
     try{
       localStorage.setItem(KEY_DONE, 'true');
       localStorage.setItem(KEY_VERSION, GUIDE_VERSION);
     }catch(e){ /* 存不了就算了 */ }
+
+    // 不管跳过还是看完，都把页面带回主战场；看完导引再聚焦输入框。
+    // focus 用 preventScroll，免得浏览器又自作主张滚到别处；旧浏览器忽略这个参数。
+    const panel = document.querySelector('.panel');
+    if(panel) panel.scrollIntoView({behavior:'smooth', block:'start'});
+    if(completed){
+      const input = document.getElementById('answer');
+      if(input) setTimeout(() => input.focus({preventScroll:true}), 120);
+    }
   }
 
-  overlay.querySelector('#guideSkip').onclick = close;
+  overlay.querySelector('#guideSkip').onclick = () => close(false);
   overlay.querySelector('#guidePrev').onclick = () => {
     if(idx > 0){ idx -= 1; render(); }
   };
   overlay.querySelector('#guideNext').onclick = () => {
     if(idx < steps.length - 1){ idx += 1; render(); }
-    else close();
+    else close(true);
   };
   window.addEventListener('resize', () => {
     if(overlay.classList.contains('show')) render();
