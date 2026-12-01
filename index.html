@@ -505,7 +505,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; backgrou
         </div>
       </details>
 
-      <details class="note" id="rules" open>
+      <details class="note" id="rules">
         <summary>玩法说明 · 数据来源</summary>
         <div class="note-body">
           <b>数据：</b>4414 句，从《诗经》一路接到清代。唐诗 3171 句（五七言的绝句、律诗、古诗、乐府，含《唐诗三百首》之外的名篇 562）、宋词 877 句（词 678，另含宋诗 158 与李煜那 41 首五代词）、小学必背 165 句（部编版 1–6 年级）。底本来自 <code>chinese-poetry</code> 的《唐诗三百首》，其余手工整理；原文是繁体，已全部转成简体，否则搜"风"查不到"風"。
@@ -1978,14 +1978,15 @@ document.getElementById('shareSys').onclick = async () => {
 };
 
 /* ── 玩法说明的折叠状态 ────────────────────────────────
-   头一次来是展开的，收起来之后就一直是收着的。存不了本地
-   （file:// 限制、无痕模式）就照 HTML 上的 open 走，不影响功能。 */
+   默认折叠：导引已经讲过核心玩法，这份长说明留作查阅。
+   用户主动展开过就记住展开状态；存不了本地（file://、无痕）
+   就照 HTML 默认的折叠走，不影响功能。 */
 (() => {
   const box = document.getElementById('rules');
   if(!box) return;
   const KEY = 'feihualing.rules';
   try{
-    if(localStorage.getItem(KEY) === 'closed') box.open = false;
+    if(localStorage.getItem(KEY) === 'open') box.open = true;
   }catch(e){ /* 存不了就算了 */ }
   // 浏览器解析 open 属性时会顺手发一次 toggle，那次不算玩家操作。
   // 只认点击和键盘，免得刚进页面就往本地写一条 open。
