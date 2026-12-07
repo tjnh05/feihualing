@@ -46,7 +46,7 @@
 
 桌面壳不是一个新版本，是一层壳：`electron/main.js` 开一个窗口，`loadFile` 指向仓库里那一份 `index.html`，页面代码一行都不搬第二遍。
 
-> 名字要分清：本文后面的「桌面版」在没有另加说明时都指**已归档的那个 tkinter 版**，Electron 这个一律叫**桌面壳**。壳里跑的就是网页版本身，功能一项不差、也一项不多。
+> 名字要分清：本文后面的「桌面版」在没有另加说明时都指**已归档的那个 Python 桌面版**，Electron 这个一律叫**桌面壳**。壳里跑的就是网页版本身，功能一项不差、也一项不多。
 
 ```bash
 npm install          # 装 electron 与 electron-builder（都是 devDependencies，不进产物）
@@ -62,7 +62,7 @@ npm start            # 边改边看的话直接跑开发态
 - 战绩写在 `~/Library/Application Support/诗词飞花令`，键名还是那三个 `feihualing.*`，但和浏览器里那份**不互通**（Electron 有自己的存储分区）
 - `dist/` 与 `node_modules/` 都在 `.gitignore` 里，入仓的只有 `package.json`、`package-lock.json`、`electron/main.js`、`build/icon.png`
 
-哪天这个壳需要写第二份逻辑，它就该被删掉——tkinter 桌面版当初就是这么归档的。
+哪天这个壳需要写第二份逻辑，它就该被删掉——Python 桌面版当初就是这么归档的。
 
 ### Python 桌面版（已归档）
 
@@ -73,7 +73,7 @@ cd python
 python3 feihualing.py
 ```
 
-需要 Python 3（自带 tkinter），无需安装任何第三方库。
+需要 Python 3，无需安装任何第三方库。
 
 ### 自己添加诗句（归档版提供）
 
@@ -83,16 +83,17 @@ python3 feihualing.py
 - 写进 `python/data/user_poems.json`，下次启动自动加载，重跑 `build_poems.py` 也不会被覆盖
 - 自动查重（忽略标点），并限制每句 2–26 字；作者/出处留空则记作「佚名《自编》」
 
-网页版是单文件、数据内嵌，没有运行时的写入口。要给它加句子，走同一条数据链路：改 `python/tools/` 里的源，跑 `build_poems.py` 重新生成，再把结果同步进 `index.html`。
+网页版是单文件、数据内嵌，没有运行时的写入口。要给它加句子，走同一条数据链路：改 `python/tools/` 里的源，跑 `build_poems.py` 重新生成，再跑 `embed_data.py` 把结果同步进 `index.html`。
 
 ### 重建数据（可选）
 
 ```bash
 cd python/tools
-python3 build_poems.py
+python3 build_poems.py    # 重建 poems.json
+python3 embed_data.py     # 把 poems.json 同步进 index.html 的 DATA 行
 ```
 
-会重新执行"清洗 → 拆分 → 合并 → 去重"全流程，并打印质量报告（句数、体裁分布、令字覆盖）。
+`build_poems.py` 会重新执行"清洗 → 拆分 → 合并 → 去重"全流程，并打印质量报告（句数、体裁分布、令字覆盖）。`embed_data.py` 把 poems.json 压成四元组字面量替换 `const DATA` 行，写前自检逐条无损；加 `--check` 只比对不写入，可用来验证"页面里的库 = 脚本产出的库"。
 
 ## 数据说明
 
@@ -257,7 +258,7 @@ feihualing/
 │   └── icon.png            应用图标 1024（页面里那枚朱砂「令」）
 ├── dist/                   打包产物 .app/.dmg/.zip（gitignore，不入库）
 ├── python/                 已归档：桌面版与数据构建链路，不再同步新功能
-│   ├── feihualing.py       桌面版主程序（tkinter）
+│   ├── feihualing.py       桌面版主程序
 │   ├── data/
 │   │   ├── poems.json              最终数据（4414 句）
 │   │   ├── daily.json              每日挑战战绩（运行时生成，可选）
@@ -265,6 +266,7 @@ feihualing/
 │   │   └── poems_tang_original.json 原始唐诗备份
 │   └── tools/
 │       ├── build_poems.py  数据构建脚本（可反复运行）
+│       ├── embed_data.py   把 poems.json 同步进 index.html（--check 只验证）
 │       └── extra_poems.py  手工整理的补充诗句
 └── docs/
     ├── qr.png              在线版二维码（README、网页底部、分享卡片三处共用；换域名要一起改）
