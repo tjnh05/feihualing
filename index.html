@@ -113,6 +113,23 @@ h1{font-size:25px; letter-spacing:3px; font-weight:700}
 .switch{display:flex; align-items:center; gap:5px; font-size:11.5px; letter-spacing:1px; color:var(--ink-3); cursor:pointer}
 .switch input{accent-color:var(--cinnabar); width:13px; height:13px; cursor:pointer}
 .switch:hover{color:var(--cinnabar)}
+/* 回合数步进器：与难度下拉同一长相，−/数字/+ 三段一体 */
+.roundpick{display:flex; align-items:center; gap:7px; font-size:11.5px; letter-spacing:1px; color:var(--ink-3)}
+.stepper{display:inline-flex; align-items:stretch; background:#fffdf7; border:1px solid var(--line); border-radius:7px; overflow:hidden; transition:.16s}
+.stepper:hover{border-color:var(--cinnabar)}
+.stepper button{
+  font-family:inherit; font-size:15px; line-height:1; width:26px; cursor:pointer;
+  background:transparent; border:none; color:var(--ink-2); transition:.16s; padding:2px 0 3px;
+}
+.stepper button:hover:not(:disabled){color:var(--cinnabar); background:rgba(178,58,46,.07)}
+.stepper button:active:not(:disabled){background:rgba(178,58,46,.14)}
+.stepper button:disabled{color:#c9bba6; cursor:not-allowed}
+.stepper b{display:flex; align-items:center; min-width:24px; text-align:center; font-size:12.5px; font-weight:600; color:var(--ink); border-inline:1px solid var(--line)}
+/* 局内进度：细 bar + 「第 x / N 回合」，收局前心里有数靠它 */
+.rbar{display:flex; align-items:center; gap:10px; margin-top:10px}
+.rprog{flex:1; height:5px; border-radius:3px; background:rgba(139,115,85,.16); overflow:hidden}
+.rprog i{display:block; height:100%; width:0; border-radius:3px; background:linear-gradient(90deg,var(--jade),var(--cinnabar)); transition:width .45s ease}
+.rtext{font-size:11.5px; letter-spacing:1.5px; font-weight:600; color:var(--ink-3); white-space:nowrap}
 /* 每日挑战 */
 .daily{
   font-family:inherit; font-size:12.5px; letter-spacing:1.5px; cursor:pointer; white-space:nowrap;
@@ -439,11 +456,23 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; backgrou
           <label class="levelpick">难度<select id="level"></select></label>
           <label class="levelpick">人设<select id="persona"></select></label>
           <label class="levelpick">主题<select id="theme"></select></label>
+          <label class="roundpick" title="这局接满多少回合收局（一回合 = 你一句 + 电脑一句），默认 10；冷门令字开局按诗池自动收小">回合
+            <span class="stepper">
+              <button type="button" id="roundMinus" aria-label="减少回合">−</button>
+              <b id="roundNum">10</b>
+              <button type="button" id="roundPlus" aria-label="增加回合">+</button>
+            </span>
+          </label>
           <label class="switch" title="令字逐轮往后挪，同一位诗人只接一句"><input type="checkbox" id="ya">雅令</label>
           <label class="switch" title="接不出就漏接一次，每回合几秒跟着难度走"><input type="checkbox" id="tm">限时</label>
           <label class="switch" title="两个人轮流接，不跟电脑打"><input type="checkbox" id="tp">双人</label>
           <label class="switch" title="接句、漏接、抓到错误时响一声"><input type="checkbox" id="snd" checked>音效</label>
         </div>
+      </div>
+
+      <div class="rbar" id="rBar">
+        <div class="rprog"><i id="rFill"></i></div>
+        <span class="rtext" id="rText"></span>
       </div>
 
       <div class="score">
@@ -514,12 +543,12 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; backgrou
           <b>数据：</b>4414 句，从《诗经》一路接到清代。唐诗 3171 句（五七言的绝句、律诗、古诗、乐府，含《唐诗三百首》之外的名篇 562）、宋词 877 句（词 678，另含宋诗 158 与李煜那 41 首五代词）、小学必背 165 句（部编版 1–6 年级）。底本来自 <code>chinese-poetry</code> 的《唐诗三百首》，其余手工整理；原文是繁体，已全部转成简体，否则搜"风"查不到"風"。
           <br><b>朝代：</b>绝大部分是唐诗宋词，元明清一共只有 69 句（元 7、明 24、清 38）——元代王冕《墨梅》《白梅》，明代于谦《石灰吟》、杨慎《临江仙》、唐寅《桃花庵歌》、高启《梅花九首》、戚继光《望阙台》，清代纳兰性德三首词、龚自珍「落红不是无情物」、赵翼「江山代有才人出」、袁枚《苔》、郑燮、黄景仁「似此星辰非昨夜」、王士禛《题秋江独钓图》、高鼎《村居》。库里不收曲，也没有近代以后的作品；「先秦至清」讲的是上下限，不是每个朝代都均衡。
           <br><b>主题：</b>右侧那个下拉只有四档可选——全部 / 唐诗 / 宋词 / 小学必背。另有 201 句不归任何一档：古文 56（《滕王阁序》《岳阳楼记》《醉翁亭记》）、诗经 28、建安 18、元明清诗 34、汉乐府 15、魏晋 14、元明清词 15、禅诗 18（《无门关》「春有百花秋有月」、惠能与神秀的《菩提偈」、黄檗「怎得梅花扑鼻香」、船子德诚「满船空载月明归」、寒山「吾心似秋月」、李翱「云在青天水在瓶」，另含无名氏《悟道诗》「尽日寻春不见春」）、谚语 3。它们只在选「全部」时接得到，所以下拉里点不到它们，不是没收进来。
-          <br><b>玩法：</b>诗句里要有本局令字。答对得 10 分，连击每次多 2 分，接错或要提示会把连击清零。每局 3 条命，接不上点「漏接」，漏接一次扣 15 分并断连击；命扣光或双方接满 40 句时本局结束，<b>仍按分数定胜负，不直接判负</b>（只有中途「换令字」算主动认输）。三局两胜——<b>分数得比电脑高才算胜，一样多是和局</b>；三局打完胜局还相同（比如全是和局），就比这三局的累计总分，连总分都一样才算整场和。
+          <br><b>玩法：</b>诗句里要有本局令字。答对得 10 分，连击每次多 2 分，接错或要提示会把连击清零。每局 3 条命，接不上点「漏接」，漏接一次扣 15 分并断连击；命扣光、接满本局回合数（规则栏「回合 −/+」可调，默认 10 回合、一回合双方各一句；冷门令字开局按诗池自动收小）或诗库见底时本局结束，<b>仍按分数定胜负，不直接判负</b>（只有中途「换令字」算主动认输）。赛况下方有进度条，全程显示「第 x / N 回合」。三局两胜——<b>分数得比电脑高才算胜，一样多是和局</b>；三局打完胜局还相同（比如全是和局），就比这三局的累计总分，连总分都一样才算整场和。
           <br><b>抓错：</b>电脑会按难度故意"漏字"或"重复"作答。它说完后「它有错」亮起——抓对 +15 分并续上连击，冤枉它扣 5 分，每句只能质疑一次。定 5 分是为了让你敢按：按电脑 12% 的使坏率算，闭眼乱抓仍然是亏的（约 -3.6 分），看得出问题才稳赚。
           <br><b>战绩：</b>上面那栏「本机战绩」记的是这台浏览器上的胜 / 负 / 和、当前与最长连胜、累计接上多少句、在 4414 句里接过多少句、打卡与连续打卡天数。只写本地，换设备或清缓存就归零；胜负只算人机对战，每日挑战只记句子，双人同机什么都不记。
           <br><b>带走：</b>一局打完才出现，收局那行下方有颗「带走这一局」，点一下复制一段纯文本——这一局的比分与规则、你和电脑各接了哪几句（含令字排在第几字），再加由本局规则写出来的写作题目（赏析、改写，接上的句子少就只给其中一道）。文本全在本机拼，页面不联网、也不替你写任何东西；不足三句没有改写题，一句都没接上只留一句热身提示，双人同机那一局也没有这颗按钮。
           <br><b>雅令：</b>勾上后令字逐轮往后挪——首轮不限，第 2 轮要排在第 2 字或更后，第 3 轮起要排在第 3 字或更后；同一位诗人只接一句。句数太少的冷门字会自动不递进，作者不够多时也不禁诗人。
-          <br><b>限时：</b>勾上后每回合限时，接不出来就按漏接扣一条命。秒数跟着难度走——初出茅庐 40 秒、旗鼓相当 30 秒、出口成章 20 秒，打字慢就选低难度。切换这两项会从头打本局，总比分保留。
+          <br><b>限时：</b>勾上后每回合限时，接不出来就按漏接扣一条命。秒数跟着难度走——初出茅庐 40 秒、旗鼓相当 30 秒、出口成章 20 秒，打字慢就选低难度。切换这两项或调整回合数会从头打本局，总比分保留。
           <br><b>输入：</b>边打边在框下提示「认得这一句」或「库里没有」，不用按回车才知道对错。
         </div>
       </details>
@@ -570,7 +599,14 @@ const DEFAULT_LEVEL = "旗鼓相当";
 
 const LIVES = 3;              // 一局可以漏接几次
 const MISS_COST = 15;         // 漏接扣几分：漏接不再直接判负，代价落在分数上
-const MAX_TURNS = 40;         // 每局双方接句总数上限（各约20句），到点按分数判
+// 回合数可配置（一回合 = 玩家一句 + 电脑一句）。收局约束不写死句数：
+// 全局默认给 10，冷门令字由开局钳制收小（见 init 的 maxRounds），
+// 常用字不必被「夏」那 10 句拖短。设定只存内存——本机存储维持"三个键"的承诺
+const ROUND_DEFAULT = 10;
+const ROUND_MIN = 4;
+const ROUND_MAX = 20;
+const DAILY_ROUNDS = 20;      // 每日挑战不跟设置走，仍是 40 句的老口径，今日最佳才可比
+let userRounds = ROUND_DEFAULT;
 const HINTS = 3;              // 一局可以要几次提示
 const HINT_COST = 5;          // 每次提示扣几分
 const CHALLENGE_BONUS = 15;   // 抓到电脑出错加几分
@@ -906,6 +942,11 @@ function init(lingCh){
   const info = yaInfo(ch, theme);
   const yaOn = daily ? false : document.getElementById('ya').checked;
   const timeOn = daily ? false : document.getElementById('tm').checked;
+  // 回合上限两层：先取设定（每日挑战固定），再按本局诗池钳制——
+  // 一句双方共用，N 回合最多吃 2N 句，冷门字自然收小；池子被雅令再缩的那截，
+  // 由「诗库见底」兜底，不在这里算精
+  const roundsSet = daily ? DAILY_ROUNDS : userRounds;
+  const maxRounds = Math.max(2, Math.min(roundsSet, Math.floor(pool.length / 2)));
   state = {
     ch, pool, theme, persona, twoPlayer,
     rnd: rndOf(daily ? daily.seed : null),
@@ -916,7 +957,8 @@ function init(lingCh){
     badPos:[],                         // 玩家抓到过的那几句在 aiIdx 里的位次；没抓到就空着
     result:'', champ:'',               // 收局判词，「带走这一局」照着它写，不再另判一次
     score:0, streak:0, bestStreak:0, aiCount:0, aiScore:0, slips:0,
-    turns:0,                           // 双方接句总数，到 MAX_TURNS 收局按分数判
+    turns:0,                           // 双方接句总数，到 maxRounds×2 收局按分数判
+    roundsSet, maxRounds,              // 玩家的设定值 / 本局钳制后的实际上限（进度条显示后者）
     timeSec:timeOn ? timeLimit() : 0,  // 本局的限时秒数：难度随时能改，收局时要拿本局那个值
     lives:LIVES, hints:HINTS,
     // 双人同机：甲乙各自一套分、命、提示次数
@@ -962,6 +1004,9 @@ function init(lingCh){
   if(note.length) addSys(`本局启用：${note.join(' · ')}`);
   const greet = (PERSONAS[persona] || {}).greet;
   if(greet && !twoPlayer) addSys(`${persona}：${greet}`);
+  // 设定被诗池收小时说一声，免得玩家以为按钮失灵
+  if(maxRounds < roundsSet) addSys(`「${ch}」池里只有 ${pool.length} 句，本局回合上限收到 ${maxRounds}`);
+  syncRoundUI();
   setActive('p');
   document.getElementById('answer').focus();
   startTimer();
@@ -993,6 +1038,8 @@ function syncDesc(){
     parts.push(`现在能接 <b>${can}</b> 句。`);
     html = `雅令：${parts.join('')}`;
   }
+  // 回合被诗池收小时，令字说明里也留一句，和开局系统提示对得上
+  if(state.maxRounds < state.roundsSet) html += ` 本局至多 <b>${state.maxRounds}</b> 回合。`;
   document.getElementById('lingDesc').innerHTML = html;
 }
 
@@ -1094,6 +1141,16 @@ function syncScore(){
     clock.textContent = '';
     clock.classList.remove('urgent');
   }
+  syncRounds();
+}
+
+// 局内进度：一句算半回合，条走到头就是接满。N 显示钳制后的本局实际值
+function syncRounds(){
+  const n = state.maxRounds || (daily ? DAILY_ROUNDS : userRounds);   // 开局前也有个默认数
+  const cap = n * 2;
+  document.getElementById('rFill').style.width = Math.min((state.turns || 0) / cap * 100, 100) + '%';
+  document.getElementById('rText').textContent =
+    `第 ${Math.min(Math.floor((state.turns || 0) / 2) + 1, n)} / ${n} 回合`;
 }
 
 function syncMatch(){
@@ -1311,7 +1368,7 @@ function playerTurn(){
   syncDesc();
 
   state.turns += 1;
-  if(state.turns >= MAX_TURNS){ finish(`接满 ${MAX_TURNS} 句`); return; }
+  if(state.turns >= state.maxRounds * 2){ finish(`接满 ${state.maxRounds} 回合`); return; }
 
   if(state.twoPlayer){
     // 双人同机：稍停一下就让另一方接着接，没有电脑的事
@@ -1382,7 +1439,7 @@ function aiTurn(){
   setActive('p');
   unlock();
   setChallenge(true);
-  if(state.turns >= MAX_TURNS){ finish(`接满 ${MAX_TURNS} 句`); return; }
+  if(state.turns >= state.maxRounds * 2){ finish(`接满 ${state.maxRounds} 回合`); return; }
 }
 
 // 故意编一句错的给玩家抓：位置不对 / 重复 / 漏字
@@ -1839,17 +1896,37 @@ personaSel.onchange = ()=>{
   if(greet) addSys(`${state.persona}：${greet}`);
 };
 
+// 回合步进器：点 ± 只改设定值，重开本局与否交给 changeRules 判
+const roundMinus = document.getElementById('roundMinus');
+const roundPlus = document.getElementById('roundPlus');
+function syncRoundUI(){
+  document.getElementById('roundNum').textContent = daily ? DAILY_ROUNDS : userRounds;
+  roundMinus.disabled = !!daily || userRounds <= ROUND_MIN;
+  roundPlus.disabled = !!daily || userRounds >= ROUND_MAX;
+}
+function bumpRounds(delta){
+  if(daily) return;
+  const next = Math.min(ROUND_MAX, Math.max(ROUND_MIN, userRounds + delta));
+  if(next === userRounds) return;
+  userRounds = next;
+  syncRoundUI();
+  changeRules();
+}
+roundMinus.onclick = ()=>bumpRounds(-1);
+roundPlus.onclick = ()=>bumpRounds(+1);
+
 // 每日挑战期间把题面相关的控件锁上，免得题目被改掉
 function setControls(on){
-  [levelSel, personaSel, themeSel, yaBox, tmBox, tpBox].forEach(el=>{ el.disabled = !on; });
+  [levelSel, personaSel, themeSel, yaBox, tmBox, tpBox, roundMinus, roundPlus].forEach(el=>{ el.disabled = !on; });
   poolBtns.forEach(b=>{ b.disabled = !on; });
+  syncRoundUI();
 }
 
-// 雅令 / 限时 / 双人 / 主题：勾选会带到下一局，中途切换要从头打这一局
+// 雅令 / 限时 / 双人 / 主题 / 回合数：勾选会带到下一局，中途切换要从头打这一局
 function changeRules(){
   if(daily) return;
-  const want = [yaBox.checked, tmBox.checked, tpBox.checked, themeSel.value];
-  const have = [state.yaLing, state.timed, state.twoPlayer, state.theme];
+  const want = [yaBox.checked, tmBox.checked, tpBox.checked, themeSel.value, userRounds];
+  const have = [state.yaLing, state.timed, state.twoPlayer, state.theme, state.roundsSet];
   // 本局已经结束就不打扰，下一局自然按新规则开局
   if(state.ended || want.every((v, i) => v === have[i])) return;
   const theme = themeSel.value;
@@ -1865,6 +1942,8 @@ function changeRules(){
     tmBox.checked = state.timed;
     tpBox.checked = state.twoPlayer;
     themeSel.value = state.theme;
+    userRounds = state.roundsSet;
+    syncRoundUI();
     return;
   }
   init(state.ch);
@@ -2025,7 +2104,7 @@ init('月');
    可跳过、可重看；用 localStorage 记住完成状态与版本号，版本升级会再提示一次。
    存不了本地（file:// 限制、无痕）就每次进都显示，但不影响玩。 */
 (() => {
-  const GUIDE_VERSION = '1.0';
+  const GUIDE_VERSION = '1.1';
   const KEY_DONE = 'feihualing.guideDone';
   const KEY_VERSION = 'feihualing.guideVersion';
 
@@ -2039,7 +2118,8 @@ init('月');
     {
       title: '第 1 步 · 看令字，选玩法',
       body: '左上角的<b>令字</b>决定每句诗必须含有的字；点它可以换一个。<br>'
-          + '下面挑<b>难度</b>、<b>人设</b>、<b>主题</b>，想加难度就勾<b>雅令</b>或<b>限时</b>。',
+          + '下面挑<b>难度</b>、<b>人设</b>、<b>主题</b>，用<b>回合</b>步进器定这局打多少回合（默认 10），想加难度就勾<b>雅令</b>或<b>限时</b>。<br>'
+          + '对局进度随时显示在下面的细条上：「第 x / N 回合」。',
       target: '.matchbar', pos: 'center'
     },
     {
